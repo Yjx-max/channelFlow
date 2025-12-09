@@ -1,0 +1,120 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      sampleDict;
+}
+
+//  ReNumber
+//     {
+//         type            coded;
+//         libs            ("libOpenFOAM.so" "libutilityFunctionObjects.so");
+//         enabled         true;
+
+//         // 控制写出频率：timeStep/runTime/modulo 等均可
+//         writeControl    timeStep;
+//         writeInterval   1;
+
+//         // 通过 controls 子字典设置 patch 名和特征长度 L（可覆盖下面默认值）
+//         controls
+//         {
+//             patch   inlet;
+//             L       0.1;
+//         }
+
+//         code
+//         #{
+//             #include "fvCFD.H"
+//             #include "IOdictionary.H"
+
+//             void execute()
+//             {
+//                 Info << "functionObject ReNumber: computing Re" << endl;
+
+//                 const fvMesh& mesh = refCast<const fvMesh>(mesh_);
+//                 // 取场 U（必须已经存在）
+//                 const volVectorField& U = mesh.lookupObject<volVectorField>("U");
+
+//                 // 从 controls 读取用户参数（若未指定则用默认）
+//                 word patchName("inlet");
+//                 scalar L = 0.1;
+//                 if (functionObjectDict().found("controls"))
+//                 {
+//                     const dictionary& c = functionObjectDict().subDict("controls");
+//                     if (c.found("patch")) patchName = c.lookup("patch");
+//                     if (c.found("L")) L = readScalar(c.lookup("L"));
+//                 }
+
+//                 label pid = mesh.boundaryMesh().findPatchID(patchName);
+//                 if (pid == -1)
+//                 {
+//                     Info << "ReNumber: patch '" << patchName << "' not found. Aborting Re calculation." << endl;
+//                     return;
+//                 }
+
+//                 // 取出该 patch 上的速度并算平均速度（算术平均）
+//                 const vectorField& Upatch = U.boundaryField()[pid];
+//                 scalar Uavg = 0.0;
+//                 forAll(Upatch, i) Uavg += mag(Upatch[i]);
+//                 if (Upatch.size() > 0) Uavg /= scalar(Upatch.size());
+
+//                 // 读取运动粘度 nu（需在 constant/transportProperties 中有 nu 项）
+//                 IOdictionary transport(mesh.time().constant(), "transportProperties");
+//                 scalar nu = 0.0;
+//                 if (transport.found("nu"))
+//                 {
+//                     nu = readScalar(transport.lookup("nu"));
+//                 }
+//                 else
+//                 {
+//                     Info << "ReNumber: 'nu' not found in transportProperties. Aborting." << endl;
+//                     return;
+//                 }
+
+//                 // 计算 Re 并输出到终端与文件
+//                 scalar Re = Uavg * L / nu;
+//                 Info << "Re = " << Re << "  (Uavg=" << Uavg << ", L=" << L << ", nu=" << nu << ")" << endl;
+
+//                 fileName fname = mesh.time().path()/"Re.txt";
+//                 OFstream os(fname);
+//                 os << mesh.time().timeName() << " Re " << Re << " Uavg " << Uavg << " L " << L << " nu " << nu << endl;
+//             }
+//         #};
+//     }
+
+internalVelocity{
+    type            sets;  // 必须指定类型
+    libs            ("libutilityFunctionObjects.so");
+    enabled         true;
+    writeControl    timeStep;
+    writeInterval   1;
+
+    interpolationScheme cellPoint; // 插值方式
+
+    setFormat csv; // 输出格式，可选raw, gnuplot, csv等
+    fields (U); // 需要采样的物理量，如压力p和速度U
+
+    sets
+    (
+        boxSample_U
+        {
+            type    boxUniform; // 采样类型：均匀分布
+            axis    xyz; // 坐标轴方向
+            box     (0 0 0) (5 0.01 2); // 采样区域的对角点坐标
+
+            nPoints (250 2 100); // 采样点数量
+        }
+
+        // interpolatedData
+        // {
+        //     type        cloud;  // 必须指定类型
+        //     points (
+        //         #include "xyz_points.csv"// 加载点集文件，若不在constant文件夹内需指定点（集）云文件路径
+        //     );
+        //     axis        xyz;  // 指定点集的轴
+        //     ordered     true;
+        // }
+    );
+
+}

@@ -1,0 +1,63 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      fvModels;
+}
+
+constantForce
+{
+    type            accelerationSource;
+
+    select          cellZone;
+    cellZone        allCellZone;
+
+    U               U;
+
+    velocity        scale;
+    value           (1e-8 0 0);
+    scale
+    {
+        type            halfCosineRamp;
+        start           0;
+        duration        1;
+    }
+
+}
+
+// }
+// constantForce
+// {
+//     type            vectorSemiImplicitSource;
+//     active          yes;
+//     vectorSemiImplicitSourceCoeffs
+//     {
+//         selectionMode       cellZone;       
+//         cellZone            x0CellZone;
+//         sources
+//         {
+//             U    ((1e-3 0 0) 0);
+//         }
+//         volumeMode          absolute;
+//     }
+    
+// }
+
+// antiConstantForce
+// {
+//     type            vectorSemiImplicitSource;
+//     active          yes;
+//     vectorSemiImplicitSourceCoeffs
+//     {
+//         selectionMode       cellZone;       
+//         cellZone            x5CellZone;
+//         sources
+//         {
+//             U    ((-1 0 0) 0);
+//         }
+//         volumeMode          absolute;
+//     }
+    
+// }
+

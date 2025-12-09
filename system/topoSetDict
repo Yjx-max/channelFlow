@@ -1,0 +1,132 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2412                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      topoSetDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+actions
+(
+    {
+        name    x0CellSet;
+        type    cellSet;
+        action  new;
+        source  boxToCell;
+        
+        sourceInfo              // 必须用sourceInfo包裹box参数
+        {
+            box (0 0 0) (0.02 0.01 2);  // 框选坐标范围（左前下 → 右后上）
+        }
+    }
+    {
+        name    x0CellZone;
+        type    cellZoneSet;
+        action  new;
+        source  setToCellZone;
+
+        sourceInfo               // 必须用sourceInfo包裹cellSet参数
+        {
+            set x0CellSet;   // 关联第一步创建的单元格集
+        }
+    }
+
+    {
+        name    x5CellSet;
+        type    cellSet;
+        action  new;
+        source  boxToCell;
+        
+        sourceInfo              // 必须用sourceInfo包裹box参数
+        {
+            box (2.98 0 0) (3.0 0.01 2);  // 框选坐标范围（左前下 → 右后上）
+        }
+    }
+    {
+        name    x5CellZone;
+        type    cellZoneSet;
+        action  new;
+        source  setToCellZone;
+
+        sourceInfo               // 必须用sourceInfo包裹cellSet参数
+        {
+            set x0CellSet;   // 关联第一步创建的单元格集
+        }
+    }
+{
+        name    allCellSet;
+        type    cellSet;
+        action  new;
+        source  boxToCell;
+        
+        sourceInfo              // 必须用sourceInfo包裹box参数
+        {
+            box (0 0 0) (3 0.01 2);  // 框选坐标范围（左前下 → 右后上）
+        }
+    }
+    {
+        name    allCellZone;
+        type    cellZoneSet;
+        action  new;
+        source  setToCellZone;
+
+        sourceInfo               // 必须用sourceInfo包裹cellSet参数
+        {
+            set allCellSet;   // 关联第一步创建的单元格集
+        }
+    }
+    {
+        name        x5faceSet;
+        type        faceSet;
+        action      new;
+        source      cellToFace;
+
+        sourceInfo               
+        {
+            set     x5CellZone;   
+            option  all;
+        }
+    }
+    {
+        name        x5face;
+        type        faceZoneSet;
+        action      new;
+
+        source      setToFaceZone;
+        faceSet     x5faceSet;  
+    }
+
+
+    // {
+    //     name    planeFacesSet;
+    //     type    faceSet;
+    //     action  new;
+    //     source  boxToFace;
+    //     sourceInfo
+    //     {
+    //         // 使用一个很小的厚度包住 x=4.9
+    //         // 左下角 (x_min y_min z_min) 右上角 (x_max y_max z_max)
+    //         // 这里用宽度 2e-6 作为示例，根据网格尺寸调整 epsilon
+    //         box     (4.899999 0.0 0.0) (4.900001 0.01 2.0);
+    //     }
+    // }
+    // {
+    // // Mandatory (inherited) entries
+    // name        x5facePlane;
+    // type        faceZoneSet;
+    // action      new;
+
+    // // Mandatory entries
+    // source      setToFaceZone;
+    // faceSet     planeFacesSet;
+    // }
+);
+    

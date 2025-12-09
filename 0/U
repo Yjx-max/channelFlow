@@ -1,0 +1,47 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volVectorField;
+    object      U;
+}
+
+dimensions      [0 1 -1 0 0 0 0];  // 速度量纲（m/s）
+internalField   uniform (0 0 0);   // 初始速度为0
+
+boundaryField
+{
+
+    inlet
+    {
+        type            cyclic;
+    }
+    outlet
+    {
+        type            cyclic;
+    }
+
+
+    left
+    {
+        type            empty;
+    }
+    right
+    {
+        type            empty;
+    }
+    // 上下固定端：无滑移（速度为0）
+    top
+    {
+        type            noSlip;
+    }
+    bottom
+    {
+        type            noSlip;
+    }
+
+    cubes
+    {
+        type            noSlip;
+    }
+}

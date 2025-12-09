@@ -1,0 +1,40 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      momentumTransport;
+}
+
+simulationType  laminar;
+
+laminar
+{
+    model               generalisedNewtonian;
+
+    generalisedNewtonianCoeffs
+    {
+        viscosityModel  powerLaw;
+        k               0.01;          
+        n               0.4;           // 流动行为指数
+        nuMin           1e-5;         
+        nuMax           1;            
+    }
+
+}
+
+// laminar
+// {
+//     model               generalisedNewtonian;
+
+//     generalisedNewtonianCoeffs
+//     {
+//         viscosityModel  powerLaw;
+//         k               0.01;          
+//         n               0.4;           // 流动行为指数
+//         nuMin           1e-5;         
+//         nuMax           1;          
+//     }
+
+// }

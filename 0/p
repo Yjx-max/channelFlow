@@ -1,0 +1,47 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volScalarField;
+    object      p;
+}
+dimensions      [0 2 -2 0 0 0 0];  // 压力量纲 (Pa)，这里不对，应该是 [1 -1 -2 0 0 0 0]
+internalField   uniform 0;          // 初始压力为0
+
+boundaryField
+{
+    inlet
+    {
+        type    cyclic;
+    }
+    outlet
+    {
+        type    cyclic;
+    }
+
+    // 周期性边界
+    left
+    {
+        type    empty;
+    }
+    right
+    {
+        type    empty;
+    }
+
+    // 壁面边界
+    bottom
+    {
+        type    zeroGradient;
+    }
+    top
+    {
+        type    zeroGradient;
+    }
+    
+    cubes
+    {
+        type    zeroGradient;  // 压力沿壁面法向梯度为0
+    }
+    
+}

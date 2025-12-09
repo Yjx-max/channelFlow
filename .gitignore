@@ -1,0 +1,12 @@
+# 忽略 OpenFOAM 网格文件（关键）
+constant/polyMesh/
+constant/polyMesh/*
+
+# 可选：忽略表面网格文件（如 STL）
+
+
+# 忽略求解器生成的临时文件
+postProcessing*
+processor*
+log.*
+*.bak
